@@ -1,23 +1,22 @@
-# Runs on the same VPS as chess. It reuses the Traefik started by ~/chess-app
-# (ports 80/443, Let's Encrypt) by joining that project's network.
+# Routed by the standalone Traefik in ~/proxy on the VPS (ports 80/443, Let's Encrypt)
+# through the shared "proxy" network. Does not depend on any other site.
 services:
   skill:
     image: ghcr.io/${GITHUB_USERNAME}/skill-frontend:latest
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=${TRAEFIK_NETWORK:-chess-app_default}"
-      # Router/service names must not clash with chess ("frontend", "backend").
+      - "traefik.docker.network=proxy"
+      # Router/service names must be unique on the server: chess uses "frontend" and "backend".
       - "traefik.http.routers.skill.rule=Host(`${DOMAIN}`)"
       - "traefik.http.routers.skill.entrypoints=websecure"
       - "traefik.http.routers.skill.tls.certresolver=letsencrypt"
       - "traefik.http.services.skill.loadbalancer.server.port=80"
     networks:
-      - traefik
+      - proxy
     security_opt:
       - no-new-privileges:true
     restart: always
 
 networks:
-  traefik:
+  proxy:
     external: true
-    name: ${TRAEFIK_NETWORK:-chess-app_default}

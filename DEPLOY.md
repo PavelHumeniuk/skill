@@ -3,10 +3,9 @@
 Same idea as `chess`: a push to `main` runs tests, builds a Docker image to GHCR,
 then SSHes into the VPS and runs `docker compose up -d` in `~/skill-app`.
 
-The app is a static site (nginx). It has **no Traefik of its own**: it joins the
-`chess-app_default` Docker network and is routed by the Traefik that `~/chess-app`
-already runs, which also issues the Let's Encrypt certificate. So chess must be up
-for skill to be reachable.
+The app is a static site (nginx). It has **no Traefik of its own**: it joins the shared
+`proxy` Docker network and is routed by the standalone Traefik in `~/proxy`, which also
+issues the Let's Encrypt certificate. It does not depend on chess or any other site.
 
 ## How the deploy job talks to the server
 
@@ -50,9 +49,9 @@ GoDaddy, `phuman.me`: `A` record `skill` → `46.225.107.171`.
 ## Troubleshooting on the VPS
 
 ```bash
-docker network ls | grep chess-app_default   # must exist; created by ~/chess-app
+cd ~/proxy && docker compose ps               # the shared Traefik must be healthy
 cd ~/skill-app && docker compose ps
-docker logs chess-app-traefik-1 2>&1 | grep -i skill   # certificate / routing errors
+docker logs proxy-traefik-1 2>&1 | grep -i skill   # certificate / routing errors
 ```
 
 ## Data
