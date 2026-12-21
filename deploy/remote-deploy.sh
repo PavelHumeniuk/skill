@@ -9,15 +9,12 @@ set -euo pipefail
 
 main() {
   local app_dir=~/skill-app
-  local network=chess-app_default
 
   cd "$app_dir"
-  printf 'GITHUB_USERNAME=%s\nDOMAIN=skill.phuman.me\nTRAEFIK_NETWORK=%s\n' "$OWNER_LC" "$network" > .env
+  printf 'GITHUB_USERNAME=%s\nDOMAIN=skill.phuman.me\n' "$OWNER_LC" > .env
 
-  if ! docker network inspect "$network" >/dev/null 2>&1; then
-    echo "Traefik network $network not found. Is ~/chess-app running?" >&2
-    exit 1
-  fi
+  # Shared with the standalone Traefik in ~/proxy; no project owns it.
+  docker network inspect proxy >/dev/null 2>&1 || docker network create proxy >/dev/null
 
   # Pull with this run's short-lived token in a throwaway config,
   # so the server's own registry logins (used by chess) stay untouched.
