@@ -8,6 +8,7 @@ import {
   applyDecay,
   cellsForLevel,
   createSkill,
+  dayMarks,
   daysUntilDecay,
   fill,
   levelInfo,
@@ -170,6 +171,23 @@ describe('streak', () => {
   });
 });
 
+describe('dayMarks', () => {
+  it('collects practice, fades and manual removals per day', () => {
+    let s = createSkill('x', '', 3, D); // 6 cells
+    s = fill(s, D);
+    s = fill(s, addDays(D, 1));
+    s = undoToday(s, addDays(D, 1));
+    s = removeCell(s, addDays(D, 2));
+    s = applyDecay(s, addDays(D, 65));
+    const m = dayMarks(s);
+    expect(m.get(D)).toEqual({ practiced: true, faded: 0, removed: 0 });
+    expect(m.has(addDays(D, 1))).toBe(false);
+    expect(m.get(addDays(D, 2))).toEqual({ practiced: false, faded: 0, removed: 1 });
+    expect(m.get(addDays(D, 30))?.faded).toBe(1);
+    expect(m.get(addDays(D, 60))?.faded).toBe(1);
+  });
+});
+
 describe('backup', () => {
   it('round-trips', () => {
     const skills = [fill(createSkill('x', 'desc', 2, D), D)];
@@ -269,5 +287,15 @@ describe('load', () => {
     const r = load(st);
     expect(r.blockSave).toBe(true);
     expect(st.getItem(STORAGE_KEY)).toBe('not json');
+  });
+});
+
+describe('calendar helpers', () => {
+  it('shifts months across years and finds Monday-based weekdays', async () => {
+    const { shiftMonth, weekdayMon } = await import('./components/HistoryCalendar');
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+    expect(shiftMonth('2026-01', -1)).toBe('2025-12');
+    expect(weekdayMon('2026-12-21')).toBe(0); // Monday
+    expect(weekdayMon('2026-12-27')).toBe(6); // Sunday
   });
 });

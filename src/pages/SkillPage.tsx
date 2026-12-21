@@ -16,6 +16,7 @@ import {
 import type { SkillActions } from '../storage';
 import { t } from '../strings';
 import CellGrid from '../components/CellGrid';
+import HistoryCalendar from '../components/HistoryCalendar';
 import LevelBadge from '../components/LevelBadge';
 
 type Props = { skills: Skill[]; actions: SkillActions; today: DayStr };
@@ -177,6 +178,8 @@ function SkillView({ skill, actions, today }: { skill: Skill; actions: SkillActi
       {skill.cells > 0 && !done && (
         <p className="muted small center">{t.fadeNote(fadeDays || DECAY_DAYS)}</p>
       )}
+
+      <HistoryCalendar skill={skill} today={today} />
 
       {info.level > 0 && (
         <section className="passed">

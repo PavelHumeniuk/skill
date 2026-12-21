@@ -181,13 +181,43 @@ export function daysUntilDecay(skill: Skill, today: DayStr): number {
 }
 
 /** Current consecutive-day streak, ending today or yesterday. */
-export function streak(skill: Skill, today: DayStr): number {
-  const filled = new Set<string>();
-  // Replay fills and undos in order to know which days are effectively filled.
+/** Days with a practice mark that wasn't undone. */
+export function practiceDays(skill: Skill): Set<DayStr> {
+  const filled = new Set<DayStr>();
+  // Replay fills and (legacy) undos in order to know which days are effectively filled.
   for (const h of skill.history) {
     if (h.reason === 'fill') filled.add(h.date);
     else if (h.reason === 'undo') filled.delete(h.date);
   }
+  return filled;
+}
+
+export type DayMark = {
+  practiced: boolean;
+  /** Squares lost to inactivity on this day. */
+  faded: number;
+  /** Squares removed by hand on this day. */
+  removed: number;
+};
+
+/** Everything that happened per day, for the history calendar. */
+export function dayMarks(skill: Skill): Map<DayStr, DayMark> {
+  const marks = new Map<DayStr, DayMark>();
+  const get = (d: DayStr) => {
+    let m = marks.get(d);
+    if (!m) marks.set(d, (m = { practiced: false, faded: 0, removed: 0 }));
+    return m;
+  };
+  for (const d of practiceDays(skill)) get(d).practiced = true;
+  for (const h of skill.history) {
+    if (h.reason === 'decay') get(h.date).faded += -h.delta;
+    else if (h.reason === 'manual') get(h.date).removed += -h.delta;
+  }
+  return marks;
+}
+
+export function streak(skill: Skill, today: DayStr): number {
+  const filled = practiceDays(skill);
   let day = filled.has(today) ? today : addDays(today, -1);
   let count = 0;
   while (filled.has(day)) {

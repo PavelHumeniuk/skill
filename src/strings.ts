@@ -44,6 +44,17 @@ export const t = {
   edit: 'Edit',
   save: 'Save',
 
+  // History calendar
+  prevMonth: 'Previous month',
+  nextMonth: 'Next month',
+  weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+  practicedDays: (n: number) => `${n} ${n === 1 ? 'day' : 'days'} practiced`,
+  calPracticed: 'Practiced',
+  calFaded: (n: number) => `lost ${n} to inactivity`,
+  calRemoved: (n: number) => `${n} removed by hand`,
+  calLegendFaded: 'Faded',
+  calLegendRemoved: 'Removed',
+
   // Menu
   more: 'More actions',
   removeCell: 'Remove a square',
